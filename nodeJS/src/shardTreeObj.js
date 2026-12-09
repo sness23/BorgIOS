@@ -1431,11 +1431,12 @@ class shardTreeObj {
         if (r.req == 'pNodeListGenIP' && r.reqId === reqId){
           const checkPOW = this.net.gpow.doVerifyProof(r,req.difficulty);
           console.log('mkyReply NodeGen is:',checkPOW,r);
-          const isNew = IPs.length < maxIP && !IPs.includes(r.remIp);
-          if (isNew){
-            IPs.push(r.remIp);
+          // Ignore invalid proofs and repeat replies; neither may end the selection.
+          if (!checkPOW || IPs.includes(r.remIp)){
+            return;
           }
-          if (!isNew || IPs.length >= maxIP){
+          IPs.push(r.remIp);
+          if (IPs.length >= maxIP){
             this.receptorReqStopIPGen(req.work);
             clearTimeout(gtime);
             this.net.removeListener('mkyReply', mkyReply);

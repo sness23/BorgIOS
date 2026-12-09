@@ -1027,11 +1027,12 @@ class peerPaysObj {
         if (r.req == 'pNodeListGenIP' && r.reqId == reqId){
           const checkPOW = this.net.gpow.doVerifyProof(r,req.difficulty);
           console.log('mkyReply NodeGen is:',checkPOW);
-          const isThere = results.get(r.remIp);
-          if (results.size < maxIP && !isThere && checkPOW){
-            results.set(r.remIp,r);
+          // Ignore invalid proofs and repeat replies; neither may end the selection.
+          if (!checkPOW || results.has(r.remIp)){
+            return;
           }
-          else {
+          results.set(r.remIp,r);
+          if (results.size >= maxIP){
             this.receptorReqStopIPGen(req.work,reqId);
             clearTimeout(gtime);
             this.net.removeListener('mkyReply', mkyReply);
